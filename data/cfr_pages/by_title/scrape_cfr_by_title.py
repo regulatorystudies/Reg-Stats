@@ -3,11 +3,11 @@
 Word count strategy (two sources, joined at REGDATA_CUTOVER = 2000):
   - Years 1970–1999: word counts come from RegData U.S. (Mercatus Center /
     QuantGov; 6.0 by default, 5.0 also works — identical for these years).
-    Supply the path to usregdata6.csv via --regdata-csv. The script sums the
-    part-level `wordcount` column across all parts for each (year, title). No
-    page counts are available for these years. See the METHODOLOGY & VALIDATION
-    appendix at the end of this docstring for the 2000-cutover rationale and the
-    full validation notes.
+    usregdata6.csv is auto-detected in this directory (see the Note below).
+    The script sums the part-level `wordcount` column across all parts for
+    each (year, title). No page counts are available for these years. See the
+    METHODOLOGY & VALIDATION appendix at the end of this docstring for the
+    2000-cutover rationale and the full validation notes.
   - Years 2000–present: for each (year, title, volume), GETs the PDF (page
     count) and bulk XML (body word count, excluding <FMTR>/<BMTR> user aids)
     from GovInfo. When a volume's XML is absent or fails quality checks it
@@ -275,16 +275,43 @@ MAX_XML_PDF_RATIO = 1.85
 XML_DUPLICATION_YEARS: set[int] = {2006, 2009}
 
 # A CFR year Y is rolling-published across Y and Y+1 (sometimes into Y+2 for
-# Oct-1 titles). "Complete" combines two checks:
+# Oct-1 titles). "Complete" combines three checks, all of which must pass:
 #   1. Calendar lag: the latest scrape touching Y was in Y+COMPLETE_LAG or later.
-#   2. Volume sanity: versus the most recent prior complete year, no title's
-#      n_volumes fell below MIN_VOLUMES_RATIO of its prior count and no
-#      previously-present title vanished. This catches partial-publication years
-#      the calendar rule alone would pass (the 1999 Title 26 and 2007 Title 14
-#      dips). ELIMINATED_TITLES carves out Title 35, gone after the 2000 edition.
+#   2. No volume gaps: within every title, volume numbers run from 1 through
+#      the highest posted volume with none missing. GovInfo posts a rolling edition out of order (in Nov 2026 the
+#      2025 edition of Title 50 had vols 1, 2, 6, 9-13 but not 3-5, 7, 8), so a
+#      hole in the numbering means a volume is still pending. In the finalized
+#      2000-2024 editions this has happened exactly once: 2007 Title 14 vol 3,
+#      which GovInfo never posted (so 2007 stays permanently incomplete).
+#   3. No volume shortfall: versus the most recent prior complete year, no title
+#      has fewer volumes and no previously-present title vanished. This catches
+#      a missing LAST volume, which check 2 can't see. A page-count tolerance
+#      can't stand in for it: a title's last volume can be ~1% of its pages
+#      (Title 26), and 2007 Title 14 grew in pages despite losing a volume.
+#      Legitimate re-volumings that drop a volume are rare (2 in 2001-2024) and
+#      are listed in KNOWN_VOLUME_DROPS after manual verification.
+#      ELIMINATED_TITLES carves out Title 35, gone after the 2000 edition.
+# This replaced an earlier "n_volumes >= 70% of prior" rule, which passed
+# 2007 (Title 14 at 4/5) and would have passed 2025 with vols still missing
+# from Titles 7, 29 and 40.
 COMPLETE_LAG = 1
-MIN_VOLUMES_RATIO = 0.7
 ELIMINATED_TITLES: dict[int, int] = {35: 2000}  # title -> last year it existed
+# (year, title) pairs verified to have legitimately FEWER volumes than the prior
+# edition (re-volumed, not missing). Add to this only after confirming on
+# GovInfo that the content is all there; the end-of-run report names any
+# shortfall that blocks a year, which is the cue to check.
+KNOWN_VOLUME_DROPS: set[tuple[int, int]] = {
+    (2014, 40),  # 34 -> 33 vols; pages 27,550 -> 27,375
+    (2014, 50),  # 14 -> 13 vols; 2013 vol 14 was XML-only (no PDF)
+}
+# Already-published years known to be permanently incomplete. This does NOT set
+# the flag -- year_complete is still computed by the checks above (so a year
+# fixes itself if GovInfo ever posts the volume). It only silences the
+# end-of-run warning for these years; any OTHER published year that comes out
+# incomplete is reported loudly, since it drops out of the dashboard.
+KNOWN_INCOMPLETE_YEARS: dict[int, str] = {
+    2007: "Title 14 vol 3 was never posted to GovInfo",
+}
 
 # Freshness net: a normal scrape also re-probes this many of the most recent
 # cached editions, since CFR editions keep receiving volumes for ~1-2 years after
@@ -411,7 +438,7 @@ def load_regdata(path: Path, years: list[int]) -> dict[tuple[int, int], int]:
 
     Sums the part-level `wordcount` column across all parts for each
     (year, title) combination in `years`. Only processes rows where year is
-    in the requested set for efficiency (the CSV is ~98 MB / 550k rows).
+    in the requested set for efficiency (the CSV is ~92 MB / 586k rows).
 
     The RegData `wordcount` column corresponds to body-only word counts
     (part-level text, excluding volume front/back matter). It aligns with the
@@ -670,12 +697,16 @@ def write_aggregated(rows: list[dict],
         if ts > slot["last_scraped_at"]:
             slot["last_scraped_at"] = ts
 
-    # year_complete: see comment at MIN_VOLUMES_RATIO above. Walk years
+    # year_complete: see comment at COMPLETE_LAG above. Walk years
     # ascending so each year can compare against the most recent *prior*
     # complete year (otherwise an incomplete prior would set a misleadingly low
     # baseline).
     year_max_scraped: dict[int, str] = {}
     vols_by_year: dict[int, dict[int, int]] = {}
+    vol_numbers: dict[tuple[int, int], set[int]] = {}
+    for r in rows:
+        vol_numbers.setdefault((int(r["year"]), int(r["title"])),
+                               set()).add(int(r["vol"]))
     for (year, title), v in agg.items():
         ts = v["last_scraped_at"]
         if ts > year_max_scraped.get(year, ""):
@@ -699,38 +730,50 @@ def write_aggregated(rows: list[dict],
                 f"last scraped {scrape_year}, needs {y + COMPLETE_LAG} or later"
             )
             continue
-        threshold_ok = True
-        if last_complete_year is not None:
-            prior = vols_by_year[last_complete_year]
-            current = vols_by_year.get(y, {})
-            # Collect ALL short titles rather than stopping at the first: the
-            # report names them, and one straggler reads very differently from
-            # a dozen.
-            short: list[str] = []
-            for title in sorted(prior):
-                prior_vols = prior[title]
-                last_valid = ELIMINATED_TITLES.get(title)
-                if last_valid is not None and y > last_valid:
-                    continue
-                cur_vols = current.get(title, 0)
-                if cur_vols < MIN_VOLUMES_RATIO * prior_vols:
-                    threshold_ok = False
-                    short.append(f"title {title} {cur_vols}/{prior_vols}")
-            if short:
-                shown = ", ".join(short[:6])
-                if len(short) > 6:
-                    shown += f", +{len(short) - 6} more"
-                incomplete_reason[y] = (
-                    f"volumes below {MIN_VOLUMES_RATIO:.0%} of {last_complete_year} "
-                    f"({shown})"
-                )
+        # Collect EVERY problem rather than stopping at the first: the report
+        # names them, and one straggler reads very differently from a dozen.
+        # One entry per title, combining both checks.
+        current = vols_by_year.get(y, {})
+        prior = (vols_by_year[last_complete_year]
+                 if last_complete_year is not None else {})
+        problems: list[str] = []
+        for title in sorted(set(current) | set(prior)):
+            last_valid = ELIMINATED_TITLES.get(title)
+            if last_valid is not None and y > last_valid:
+                continue
+            nums = vol_numbers.get((y, title), set())
+            # Check 2: holes in the volume numbering.
+            missing = sorted(set(range(1, max(nums) + 1)) - nums) if nums else []
+            # Check 3: fewer volumes (or a vanished title) vs last complete year.
+            cur_vols, prior_vols = current.get(title, 0), prior.get(title, 0)
+            short = (cur_vols < prior_vols
+                     and (y, title) not in KNOWN_VOLUME_DROPS)
+            if not (missing or short):
+                continue
+            msg = f"title {title}: {cur_vols}"
+            if prior_vols:
+                msg += f"/{prior_vols}"
+            msg += " vols"
+            if missing:
+                msg += f", missing vol {', '.join(map(str, missing))}"
+            if short and cur_vols == 0:
+                msg += ", none posted yet"
+            elif short and len(missing) < prior_vols - cur_vols:
+                msg += (", missing trailing vol(s)" if missing
+                        else ", missing trailing vol(s) or re-volumed")
+            problems.append(msg)
+        if problems:
+            ref = (f" (vs {last_complete_year})"
+                   if last_complete_year is not None else "")
+            incomplete_reason[y] = "; ".join(problems) + ref
+        threshold_ok = not problems
         year_complete[y] = threshold_ok
         if threshold_ok:
             last_complete_year = y
 
     # The aggregate excludes years AFTER the most recent complete year, since
     # those are still rolling-published and would change between scrapes.
-    # Historical incomplete years (1999, 2007) ARE kept so consumers can filter
+    # Historical incomplete years (currently 2007) ARE kept so consumers can filter
     # via year_complete. The disaggregated cache retains everything, so a later
     # re-scrape re-emits the dropped years once they settle.
     complete_years_only = [y for y, ok in year_complete.items() if ok]
@@ -744,12 +787,20 @@ def write_aggregated(rows: list[dict],
         cutoff_year = -1
 
     # Years that are cached but did not make the aggregate. Only years past the
-    # cutoff are actually dropped; historical incomplete years (1999, 2007) are
+    # cutoff are actually dropped; historical incomplete years (e.g. 2007) are
     # still emitted, flagged via year_complete, so they are not "excluded".
     excluded = {
         y: incomplete_reason.get(y, "after the last complete year")
         for y in sorted(year_complete)
         if y > cutoff_year
+    }
+    # Published (<= cutoff) years flagged incomplete that are NOT on the known
+    # list: these silently vanish from year_complete-filtered views, so the
+    # report calls them out.
+    unexpected_incomplete = {
+        y: incomplete_reason.get(y, "")
+        for y, ok in sorted(year_complete.items())
+        if not ok and y <= cutoff_year and y not in KNOWN_INCOMPLETE_YEARS
     }
 
     n_rows = 0
@@ -852,7 +903,8 @@ def write_aggregated(rows: list[dict],
             })
             n_rows += 1
     tmp.replace(AGG_CSV)
-    return {"cutoff_year": cutoff_year, "n_rows": n_rows, "excluded": excluded}
+    return {"cutoff_year": cutoff_year, "n_rows": n_rows, "excluded": excluded,
+            "unexpected_incomplete": unexpected_incomplete}
 
 
 def report_aggregate_scope(summary: dict | None) -> None:
@@ -867,17 +919,43 @@ def report_aggregate_scope(summary: dict | None) -> None:
     print(f"{AGG_CSV.name}: {summary['n_rows']:,} rows, through "
           f"{summary['cutoff_year']}.", file=sys.stderr)
     excluded = summary.get("excluded") or {}
-    if not excluded:
-        return
-    years_label = ", ".join(str(y) for y in sorted(excluded))
-    print(f"  Held back as incomplete (cached, not yet aggregated): "
-          f"{years_label}", file=sys.stderr)
-    for y in sorted(excluded):
-        print(f"    {y}: {excluded[y]}", file=sys.stderr)
-    print("  These re-enter the aggregate automatically once GovInfo finishes "
-          "publishing", file=sys.stderr)
-    print("  the missing volumes and a later run picks them up.",
-          file=sys.stderr)
+    unexpected = summary.get("unexpected_incomplete") or {}
+    if unexpected:
+        print("", file=sys.stderr)
+        print("  WARNING: published year(s) newly flagged year_complete = False "
+              "(they drop out", file=sys.stderr)
+        print("  of the dashboard). Investigate, and if the gap is permanent "
+              "add the year to", file=sys.stderr)
+        print("  KNOWN_INCOMPLETE_YEARS in this script:", file=sys.stderr)
+        for y, why in unexpected.items():
+            print(f"    {y}: {why}", file=sys.stderr)
+    if excluded:
+        years_label = ", ".join(str(y) for y in sorted(excluded))
+        print(f"  Held back as incomplete (cached, not yet aggregated): "
+              f"{years_label}", file=sys.stderr)
+        for y in sorted(excluded):
+            print(f"    {y}: {excluded[y]}", file=sys.stderr)
+        print("  These re-enter the aggregate automatically once GovInfo "
+              "finishes publishing", file=sys.stderr)
+        print("  the missing volumes and a later run picks them up.",
+              file=sys.stderr)
+    # A title with fewer volumes than last year may be a genuine reduction
+    # rather than a missing volume. Only shown when such a line appears.
+    if any("re-volumed" in why
+           for why in list(excluded.values()) + list(unexpected.values())):
+        print("", file=sys.stderr)
+        print("  A title marked 're-volumed' has fewer volumes than the last "
+              "complete year. Either", file=sys.stderr)
+        print("  its last volume(s) aren't posted yet, or the title legitimately "
+              "shrank. To tell:", file=sys.stderr)
+        print("    1. Open the title's highest-numbered posted volume (XML) on "
+              "GovInfo and read", file=sys.stderr)
+        print("       its <PARTS> element on the title page.", file=sys.stderr)
+        print("    2. If it reads '... to End', the title is complete: add "
+              "(year, title) to", file=sys.stderr)
+        print("       KNOWN_VOLUME_DROPS in this script and re-run. Otherwise "
+              "wait for GovInfo.", file=sys.stderr)
+        print("  Details: README, 'Update Cadence'.", file=sys.stderr)
 
 
 def prior_year_max_vol(cache: dict, year: int, title: int) -> int:
@@ -983,7 +1061,7 @@ def scrape_title(session, year, title, cache, tmpdir, all_rows, seen):
             word_source = "xml"
         elif pdf_words is not None:
             # PDF text can't be cleanly decomposed into body vs. user-aids,
-            # so words_body falls back to the full count for these (~0.3% of
+            # so words_body falls back to the full count for these (~1% of
             # volumes historically). Documented in the README.
             words = pdf_words
             words_body = pdf_words
@@ -1354,7 +1432,7 @@ def main() -> None:
         mode = "VERIFY" if args.verify else "REFRESH"
         # Estimate based on REQUEST_DELAY=0.4s x 2 requests/volume + HTTP +
         # parse overhead. ~1.5s/volume matches the README's "few hours" for a
-        # full 2000-present scrape of ~6500 volumes.
+        # full 2000-present scrape of ~6,000 volumes.
         estimated_seconds = in_scope * 1.5
         if estimated_seconds < 3600:
             estimate_str = f"~{max(estimated_seconds / 60, 1):.0f} minutes"
@@ -1466,8 +1544,8 @@ def main() -> None:
     new_rows = len(all_rows) - initial_row_count
     print("", file=sys.stderr)
     if regdata_years:
-        print(f"RegData: wrote {len(regdata_data):,} (year, title) rows "
-              f"for {len(regdata_years)} year(s) to {AGG_CSV.name}.",
+        print(f"RegData: wrote word counts for {len(regdata_years)} "
+              f"pre-{REGDATA_CUTOVER} year(s) to {AGG_CSV.name}.",
               file=sys.stderr)
     if years:
         if new_rows > 0:
