@@ -1714,55 +1714,55 @@ year,title,title_name,pages,words,words_all,n_volumes,xml_volumes,pdf_volumes,ha
 2006,48,Federal Acquisition Regulations System,4548,2434125,2539237,7,7,0,False,False,True,2026-06-23,GovInfo XML
 2006,49,Transportation,6154,3252978,3335607,9,8,1,False,True,True,2026-06-23,GovInfo XML
 2006,50,Wildlife and Fisheries,6252,2403874,2491821,9,9,0,False,False,True,2026-06-23,GovInfo XML
-2007,1,General Provisions,106,29406,40313,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,2,Grants and Agreements,229,117071,126885,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,3,The President,419,130230,130230,1,0,1,False,False,True,2026-06-23,GovInfo PDF text
-2007,4,Accounts,124,56538,57958,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,5,Administrative Personnel,2586,1406304,1441475,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,6,Domestic Security,168,76461,86160,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,7,Agriculture,9845,5517469,5686729,15,15,0,False,False,True,2026-06-23,GovInfo XML
-2007,8,Aliens and Nationality,1162,734702,748633,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,9,Animals and Animal Products,1784,1057958,1083900,2,2,0,False,False,True,2026-06-23,GovInfo XML
-2007,10,Energy,3515,2026178,2082129,4,4,0,False,False,True,2026-06-23,GovInfo XML
-2007,11,Federal Elections,532,234430,279179,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,12,Banks and Banking,4487,2652976,2734995,7,7,0,False,False,True,2026-06-23,GovInfo XML
-2007,13,Business Credit and Assistance,748,415972,428489,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,14,Aeronautics and Space,3986,1974742,2133918,4,4,0,False,False,True,2026-06-23,GovInfo XML
-2007,15,Commerce and Foreign Trade,1914,1080617,1117925,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,16,Commercial Practices,1533,803631,826638,2,2,0,False,False,True,2026-06-23,GovInfo XML
-2007,17,Commodity and Securities Exchanges,2657,1710984,1738495,3,2,1,False,True,True,2026-06-23,GovInfo XML
-2007,18,Conservation of Power and Water Resources,1544,875635,898666,2,2,0,False,False,True,2026-06-23,GovInfo XML
-2007,19,Customs Duties,2083,1093702,1182753,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,20,Employees' Benefits,3314,2029271,2068640,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,21,Food and Drugs,4294,2323021,2435424,9,9,0,False,False,True,2026-06-23,GovInfo XML
-2007,22,Foreign Relations,1695,943317,966594,2,2,0,False,False,True,2026-06-23,GovInfo XML
-2007,23,Highways,601,324686,336134,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,24,Housing and Urban Development,3096,1722886,1793377,5,5,0,False,False,True,2026-06-23,GovInfo XML
-2007,25,Indians,1266,728311,739291,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,26,Internal Revenue,14495,9576317,9854192,20,20,0,False,False,True,2026-06-23,GovInfo XML
-2007,27,"Alcohol, Tobacco Products and Firearms",1637,936276,976413,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,28,Judicial Administration,1720,968373,991075,2,2,0,False,False,True,2026-06-23,GovInfo XML
-2007,29,Labor,6022,3441059,3524898,9,9,0,False,False,True,2026-06-23,GovInfo XML
-2007,30,Mineral Resources,2160,1188828,1229190,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,31,Money and Finance: Treasury,2297,1289360,1323986,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,32,National Defense,4246,2384282,2447207,6,6,0,False,False,True,2026-06-23,GovInfo XML
-2007,33,Navigation and Navigable Waters,2477,1347822,1393821,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,34,Education,2143,1171264,1207226,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,36,"Parks, Forests, and Public Property",1991,920291,953888,3,3,0,False,False,True,2026-06-23,GovInfo XML
-2007,37,"Patents, Trademarks, and Copyrights",798,450177,463994,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,38,"Pensions, Bonuses, and Veterans' Relief",1892,1058537,1084270,2,2,0,False,False,True,2026-06-23,GovInfo XML
-2007,39,Postal Service,518,285981,297476,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,40,Protection of Environment,23461,12456418,12843838,31,31,0,False,False,True,2026-06-23,GovInfo XML
-2007,41,Public Contracts and Property Management,1551,760107,803244,4,4,0,False,False,True,2026-06-23,GovInfo XML
-2007,42,Public Health,3620,1996722,2039842,4,3,1,False,True,True,2026-06-23,GovInfo XML
-2007,43,Public Lands: Interior,1823,1042730,1072013,2,2,0,False,False,True,2026-06-23,GovInfo XML
-2007,44,Emergency Management and Assistance,670,386515,397611,1,1,0,False,False,True,2026-06-23,GovInfo XML
-2007,45,Public Welfare,2774,1568596,1614167,4,4,0,False,False,True,2026-06-23,GovInfo XML
-2007,46,Shipping,3951,1931186,2044627,9,9,0,False,False,True,2026-06-23,GovInfo XML
-2007,47,Telecommunication,3699,1971486,2068432,5,5,0,False,False,True,2026-06-23,GovInfo XML
-2007,48,Federal Acquisition Regulations System,4522,2214116,2311900,7,7,0,False,False,True,2026-06-23,GovInfo XML
-2007,49,Transportation,6216,3238625,3368168,9,9,0,False,False,True,2026-06-23,GovInfo XML
-2007,50,Wildlife and Fisheries,6685,2596000,2699527,9,9,0,False,False,True,2026-06-23,GovInfo XML
+2007,1,General Provisions,106,29406,40313,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,2,Grants and Agreements,229,117071,126885,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,3,The President,419,130230,130230,1,0,1,False,False,False,2026-06-23,GovInfo PDF text
+2007,4,Accounts,124,56538,57958,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,5,Administrative Personnel,2586,1406304,1441475,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,6,Domestic Security,168,76461,86160,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,7,Agriculture,9845,5517469,5686729,15,15,0,False,False,False,2026-06-23,GovInfo XML
+2007,8,Aliens and Nationality,1162,734702,748633,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,9,Animals and Animal Products,1784,1057958,1083900,2,2,0,False,False,False,2026-06-23,GovInfo XML
+2007,10,Energy,3515,2026178,2082129,4,4,0,False,False,False,2026-06-23,GovInfo XML
+2007,11,Federal Elections,532,234430,279179,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,12,Banks and Banking,4487,2652976,2734995,7,7,0,False,False,False,2026-06-23,GovInfo XML
+2007,13,Business Credit and Assistance,748,415972,428489,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,14,Aeronautics and Space,3986,1974742,2133918,4,4,0,False,False,False,2026-06-23,GovInfo XML
+2007,15,Commerce and Foreign Trade,1914,1080617,1117925,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,16,Commercial Practices,1533,803631,826638,2,2,0,False,False,False,2026-06-23,GovInfo XML
+2007,17,Commodity and Securities Exchanges,2657,1710984,1738495,3,2,1,False,True,False,2026-06-23,GovInfo XML
+2007,18,Conservation of Power and Water Resources,1544,875635,898666,2,2,0,False,False,False,2026-06-23,GovInfo XML
+2007,19,Customs Duties,2083,1093702,1182753,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,20,Employees' Benefits,3314,2029271,2068640,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,21,Food and Drugs,4294,2323021,2435424,9,9,0,False,False,False,2026-06-23,GovInfo XML
+2007,22,Foreign Relations,1695,943317,966594,2,2,0,False,False,False,2026-06-23,GovInfo XML
+2007,23,Highways,601,324686,336134,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,24,Housing and Urban Development,3096,1722886,1793377,5,5,0,False,False,False,2026-06-23,GovInfo XML
+2007,25,Indians,1266,728311,739291,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,26,Internal Revenue,14495,9576317,9854192,20,20,0,False,False,False,2026-06-23,GovInfo XML
+2007,27,"Alcohol, Tobacco Products and Firearms",1637,936276,976413,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,28,Judicial Administration,1720,968373,991075,2,2,0,False,False,False,2026-06-23,GovInfo XML
+2007,29,Labor,6022,3441059,3524898,9,9,0,False,False,False,2026-06-23,GovInfo XML
+2007,30,Mineral Resources,2160,1188828,1229190,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,31,Money and Finance: Treasury,2297,1289360,1323986,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,32,National Defense,4246,2384282,2447207,6,6,0,False,False,False,2026-06-23,GovInfo XML
+2007,33,Navigation and Navigable Waters,2477,1347822,1393821,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,34,Education,2143,1171264,1207226,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,36,"Parks, Forests, and Public Property",1991,920291,953888,3,3,0,False,False,False,2026-06-23,GovInfo XML
+2007,37,"Patents, Trademarks, and Copyrights",798,450177,463994,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,38,"Pensions, Bonuses, and Veterans' Relief",1892,1058537,1084270,2,2,0,False,False,False,2026-06-23,GovInfo XML
+2007,39,Postal Service,518,285981,297476,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,40,Protection of Environment,23461,12456418,12843838,31,31,0,False,False,False,2026-06-23,GovInfo XML
+2007,41,Public Contracts and Property Management,1551,760107,803244,4,4,0,False,False,False,2026-06-23,GovInfo XML
+2007,42,Public Health,3620,1996722,2039842,4,3,1,False,True,False,2026-06-23,GovInfo XML
+2007,43,Public Lands: Interior,1823,1042730,1072013,2,2,0,False,False,False,2026-06-23,GovInfo XML
+2007,44,Emergency Management and Assistance,670,386515,397611,1,1,0,False,False,False,2026-06-23,GovInfo XML
+2007,45,Public Welfare,2774,1568596,1614167,4,4,0,False,False,False,2026-06-23,GovInfo XML
+2007,46,Shipping,3951,1931186,2044627,9,9,0,False,False,False,2026-06-23,GovInfo XML
+2007,47,Telecommunication,3699,1971486,2068432,5,5,0,False,False,False,2026-06-23,GovInfo XML
+2007,48,Federal Acquisition Regulations System,4522,2214116,2311900,7,7,0,False,False,False,2026-06-23,GovInfo XML
+2007,49,Transportation,6216,3238625,3368168,9,9,0,False,False,False,2026-06-23,GovInfo XML
+2007,50,Wildlife and Fisheries,6685,2596000,2699527,9,9,0,False,False,False,2026-06-23,GovInfo XML
 2008,1,General Provisions,106,29406,40313,1,1,0,False,False,True,2026-06-23,GovInfo XML
 2008,2,Grants and Agreements,324,144046,154190,1,1,0,False,False,True,2026-06-23,GovInfo XML
 2008,3,The President,451,115827,116213,1,1,0,False,False,True,2026-06-23,GovInfo XML

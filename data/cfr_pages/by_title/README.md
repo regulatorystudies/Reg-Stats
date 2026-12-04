@@ -49,7 +49,7 @@ when every affected row is covered, so the warning only appears when it matters.
 ## Getting the RegData Source File
 
 Word counts for 1970–1999, and the fallback described above, come from
-`usregdata6.csv` — RegData United States 6.0 (1970–2025, CC BY 4.0). At ~98 MB it
+`usregdata6.csv` — RegData United States 6.0 (1970–2025, CC BY 4.0). At ~92 MB it
 is **not stored in the repo**; it's covered by `.gitignore`, so it can sit in
 this directory run after run with no risk of being committed — which is also
 where the scraper auto-detects it. Download it once and leave it here:
@@ -184,9 +184,17 @@ only; also the scraper's cache.
   editions ship the entire body twice. `xml_word_counts` detects this
   structurally and divides back to one clean copy, so the output is already
   corrected.
-- **Incomplete years.** The most recent year may have fewer than 50 titles and
-  is flagged `year_complete = False`. 1999 and 2007 are permanently flagged
-  `False` because GovInfo is missing volumes for certain titles.
+- **Incomplete years.** A GovInfo year counts as complete only once (1) it was
+  last scraped in the following calendar year or later, (2) no title has a gap
+  in its volume numbering, and (3) no title has fewer volumes than in the last
+  complete year (apart from verified re-volumings listed in
+  `KNOWN_VOLUME_DROPS` in the scraper). Years after the last complete one are
+  held out of the aggregate entirely, and the end-of-run report names the
+  missing volumes holding them back. 2007 is permanently flagged `False`:
+  GovInfo never posted Title 14 vol 3. (1999 is RegData-sourced and complete.)
+  Known permanent gaps like this are listed in `KNOWN_INCOMPLETE_YEARS` so the
+  run report doesn't repeat them; any other already-published year that turns
+  incomplete (e.g. after a `--verify` finds a volume gone) triggers a warning.
 
 ## Word Count Methodology
 
@@ -197,7 +205,7 @@ under `<TITLE>`), which differs slightly from RegData, whose part-level counts
 appear to exclude them.
 
 Page counts come from CFR PDFs; word counts come from CFR bulk XML, with PDF
-text extraction as a fallback for ~0.3% of volumes where XML is absent or fails
+text extraction as a fallback for ~1% of volumes where XML is absent or fails
 quality checks. The GovInfo annual-edition XML is the right source for word
 *volume* even though the RegData User Guide avoids GPO XML: that caveat concerns
 RegData's part-level structural parsing, not aggregate word counts, which
@@ -220,3 +228,19 @@ GovInfo publishes CFR titles on a staggered annual schedule:
 
 Year Y typically flips to `year_complete = True` in late Y or early Y+1, so
 running the scraper once a year in Q4 or Q1 is the recommended cadence.
+
+Individual volumes can run far behind this schedule. As of December 2026, ten
+2025 volumes were still unposted (Titles 7, 29, 33, 40, 50) even though some
+2026 volumes were already out; GPO's only guidance is that an unlisted volume
+"has not been published at that time." The scraper keeps such a year out of the
+aggregate while the volumes may still arrive. If they never do (as with 2007
+Title 14 vol 3), the year enters the aggregate flagged `year_complete = False`
+once a later year is complete.
+
+**When the report says a title has fewer volumes than last year** ("missing
+trailing vol(s) or re-volumed"), check whether its content was reorganized
+rather than truncated: open the title's highest-numbered posted volume on
+GovInfo and read its title page (the `<PARTS>` element in the XML). The last
+volume of a title reads "... to End" (e.g. `Part 200 to End`). If one does, the
+title is complete; add `(year, title)` to `KNOWN_VOLUME_DROPS` in the scraper
+and re-run.
