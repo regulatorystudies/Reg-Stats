@@ -24,7 +24,7 @@ The structure of the repository is depicted below:
 
 ## Instructions for Updating Data and Charts
 
-For updating the data or charts, follow the instructions in each subdirectory. The following list provides a summary of
+To update the data or charts, follow the instructions in each subdirectory. The following list provides a summary of
 files and output corresponding to each data series in RegStats.
 
 After setting up the required Python or R environment (see instructions in each subdirectory), run the Python or R code
